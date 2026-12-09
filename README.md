@@ -1,6 +1,9 @@
 # VideoTransfer
 
-一个基于 **PySide6 + FFmpeg** 的跨平台视频转码工作台。由原来的 Windows 版 `VideoTransfer.py` / `configeditor.py` 重写而来，界面、队列、进度反馈和安全性都做了升级，可在 **Windows / Linux / macOS** 上运行。
+一个基于 **PySide6 + FFmpeg** 的跨平台视频转码工作台。
+
+> GitHub: <https://github.com/jkl8808/video-transfer>
+> 下载：<https://github.com/jkl8808/video-transfer/releases>由原来的 Windows 版 `VideoTransfer.py` / `configeditor.py` 重写而来，界面、队列、进度反馈和安全性都做了升级，可在 **Windows / Linux / macOS** 上运行。
 
 ![转码页](docs/transcode.png)
 
@@ -22,7 +25,7 @@
 
 ## Windows 免安装版（exe）
 
-如果不想装 Python，直接使用打包好的 **`VideoTransfer.exe`**（`VideoTransfer-win64.zip` 里）：
+如果不想装 Python，直接下载 Release 里的 **`VideoTransfer-win64.zip`**，解压后使用 **`VideoTransfer.exe`**：
 
 1. 把整个文件夹放到一个**可写**的目录（不要放在 `C:\Program Files`）。
 2. 双击 `VideoTransfer.exe`。
