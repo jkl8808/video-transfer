@@ -290,6 +290,21 @@ _ICON_PATHS = {
         'stroke-linejoin="round"/><path d="M12 9.5v4.6M12 17.4v.2" stroke="{c}" '
         'stroke-width="2" stroke-linecap="round"/>'
     ),
+    "minimize": '<path d="M5 12h14" stroke="{c}" stroke-width="1.8" stroke-linecap="round"/>',
+    "maximize": (
+        '<rect x="5.5" y="5.5" width="13" height="13" rx="1.4" fill="none" '
+        'stroke="{c}" stroke-width="1.6"/>'
+    ),
+    "restore": (
+        '<rect x="8.5" y="8.5" width="9.5" height="9.5" rx="1.2" fill="none" '
+        'stroke="{c}" stroke-width="1.6"/>'
+        '<path d="M6 15.5V6h9.5" fill="none" stroke="{c}" stroke-width="1.6" '
+        'stroke-linecap="round"/>'
+    ),
+    "close": (
+        '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="{c}" '
+        'stroke-width="1.9" stroke-linecap="round"/>'
+    ),
 }
 
 _icon_cache: dict[tuple[str, str, int], QIcon] = {}
@@ -409,6 +424,16 @@ QLabel#chipAccent {{
 }}
 QLabel#dotGood {{ color: {p['SUCCESS']}; font-size: 12px; }}
 QLabel#dotBad {{ color: {p['DANGER']}; font-size: 12px; }}
+
+QFrame#titleBar {{ background: {p['SURFACE']}; border-bottom: 1px solid {p['BORDER']}; }}
+QLabel#titleBarTitle {{ font-size: 12px; font-weight: 600; color: {p['TEXT']}; }}
+QLabel#titleBarSub {{ font-size: 10px; color: {p['DIM']}; }}
+QToolButton#winBtn {{ background: transparent; border: none; border-radius: 6px; }}
+QToolButton#winBtn:hover {{ background: {p['GHOST_HOVER_BG']}; }}
+QToolButton#winBtn:pressed {{ background: {p['SURFACE_3']}; }}
+QToolButton#winClose {{ background: transparent; border: none; border-radius: 6px; }}
+QToolButton#winClose:hover {{ background: {p['DANGER_SOFT']}; }}
+QDialog#quickDialog {{ border: 1px solid {p['BORDER']}; }}
 
 QPushButton {{
     background: {p['SURFACE_3']}; border: 1px solid {p['BORDER_STRONG']};

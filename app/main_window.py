@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QSizeGrip,
     QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
@@ -20,17 +21,8 @@ from .config import Config
 from .pages.profiles import ProfilesPage
 from .pages.settings import SettingsPage
 from .pages.transcode import TranscodePage
-from .theme import (
-    DANGER,
-    DIM,
-    MUTED,
-    SUCCESS,
-    TEXT,
-    apply_native_titlebar,
-    brand_pixmap,
-    icon,
-)
-from .widgets import Toast, label
+from .theme import DANGER, DIM, MUTED, SUCCESS, TEXT, icon
+from .widgets import TitleBar, Toast, label
 
 
 class NavButton(QPushButton):
@@ -59,19 +51,27 @@ class MainWindow(QMainWindow):
     def __init__(self, config: Config, initial_profile: str = ""):
         super().__init__()
         self.config = config
-        self._titlebar_applied = False
         self.setWindowTitle("VideoTransfer")
-        self.resize(1180, 790)
-        self.setMinimumSize(1020, 740)
+        self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
+        self.resize(1180, 820)
+        self.setMinimumSize(1020, 760)
 
         central = QWidget()
         central.setObjectName("contentRoot")
         self.setCentralWidget(central)
-        layout = QHBoxLayout(central)
+        root = QVBoxLayout(central)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        self.toast = Toast(central)
+        self.title_bar = TitleBar("VideoTransfer", "FFmpeg 转码工作台")
+        root.addWidget(self.title_bar)
+
+        body = QWidget()
+        layout = QHBoxLayout(body)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        self.toast = Toast(central)
         self._build_sidebar()
 
         self.stack = QStackedWidget()
@@ -84,6 +84,11 @@ class MainWindow(QMainWindow):
 
         layout.addWidget(self.sidebar)
         layout.addWidget(self.stack, 1)
+        root.addWidget(body, 1)
+
+        self._grip = QSizeGrip(central)
+        self._grip.setFixedSize(14, 14)
+        self._grip.raise_()
 
         self._wire()
         self._install_shortcuts()
@@ -103,22 +108,8 @@ class MainWindow(QMainWindow):
         self.sidebar.setObjectName("sidebar")
         self.sidebar.setFixedWidth(238)
         layout = QVBoxLayout(self.sidebar)
-        layout.setContentsMargins(16, 20, 16, 18)
+        layout.setContentsMargins(16, 18, 16, 18)
         layout.setSpacing(6)
-
-        brand_row = QHBoxLayout()
-        brand_row.setSpacing(11)
-        logo = QLabel()
-        logo.setPixmap(brand_pixmap(38))
-        logo.setFixedSize(38, 38)
-        names = QVBoxLayout()
-        names.setSpacing(0)
-        names.addWidget(label("VideoTransfer", "brand"))
-        names.addWidget(label("FFmpeg 转码工作台", "brandSub"))
-        brand_row.addWidget(logo)
-        brand_row.addLayout(names, 1)
-        layout.addLayout(brand_row)
-        layout.addSpacing(22)
 
         layout.addWidget(label("工作区", "dim"))
         layout.addSpacing(6)
@@ -156,7 +147,7 @@ class MainWindow(QMainWindow):
         status_row.addWidget(self.ffmpeg_dot)
         status_row.addWidget(self.ffmpeg_status, 1)
         layout.addLayout(status_row)
-        layout.addWidget(label("v2.0 · 跨平台", "dim"))
+        layout.addWidget(label("v2.1 · 跨平台", "dim"))
 
     # ------------------------------------------------------------ 联动
     def _wire(self) -> None:
@@ -210,11 +201,12 @@ class MainWindow(QMainWindow):
         refresh.activated.connect(self.transcode_page.refresh)
 
     # ------------------------------------------------------------ 关闭
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        if not self._titlebar_applied:
-            apply_native_titlebar(self)
-            self._titlebar_applied = True
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if hasattr(self, "_grip"):
+            self._grip.move(self.width() - self._grip.width() - 2,
+                            self.height() - self._grip.height() - 2)
+            self._grip.raise_()
 
     def closeEvent(self, event) -> None:
         if not self.profiles_page.maybe_save_on_close():

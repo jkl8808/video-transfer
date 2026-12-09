@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QSizePolicy,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -44,6 +45,7 @@ from .theme import (
     SURFACE_2,
     SURFACE_3,
     TEXT,
+    brand_pixmap,
     icon,
 )
 
@@ -137,6 +139,118 @@ def button(text: str, *, icon_name: str = "", role: str = "", tip: str = "") -> 
         widget.setToolTip(tip)
     widget.setCursor(Qt.PointingHandCursor)
     return widget
+
+
+# ---------------------------------------------------------------- 自绘标题栏
+
+class TitleBar(QFrame):
+    """无边框窗口的标题栏：拖动、最小化/最大化/关闭。"""
+
+    def __init__(self, title: str = "VideoTransfer", subtitle: str = "",
+                 dialog: bool = False, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setObjectName("titleBar")
+        self.setFixedHeight(40 if dialog else 44)
+        self._dialog = dialog
+        self._drag_offset = None
+        self.max_btn: QToolButton | None = None
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(12, 0, 8, 0)
+        layout.setSpacing(9)
+
+        logo = QLabel()
+        logo.setPixmap(brand_pixmap(22))
+        logo.setFixedSize(22, 22)
+        logo.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+        name = QLabel(title)
+        name.setObjectName("titleBarTitle")
+        name.setAttribute(Qt.WA_TransparentForMouseEvents)
+        layout.addWidget(logo)
+        layout.addWidget(name)
+
+        if subtitle:
+            sub = QLabel(subtitle)
+            sub.setObjectName("titleBarSub")
+            sub.setAttribute(Qt.WA_TransparentForMouseEvents)
+            layout.addWidget(sub)
+
+        layout.addStretch(1)
+
+        if not dialog:
+            self.min_btn = self._window_button("minimize", "最小化", MUTED,
+                                               self._minimize)
+            self.max_btn = self._window_button("maximize", "最大化", MUTED,
+                                               self._toggle_maximize)
+            layout.addWidget(self.min_btn)
+            layout.addWidget(self.max_btn)
+        self.close_btn = self._window_button("close", "关闭", DANGER,
+                                             self._close, close=True)
+        layout.addWidget(self.close_btn)
+
+    def _window_button(self, icon_name: str, tip: str, color: str,
+                       slot, close: bool = False) -> QToolButton:
+        btn = QToolButton()
+        btn.setObjectName("winClose" if close else "winBtn")
+        btn.setIcon(icon(icon_name, color, 14))
+        btn.setIconSize(QSize(14, 14))
+        btn.setFixedSize(30, 30)
+        btn.setCursor(Qt.PointingHandCursor)
+        btn.setToolTip(tip)
+        btn.clicked.connect(slot)
+        return btn
+
+    def _minimize(self) -> None:
+        self.window().showMinimized()
+
+    def _toggle_maximize(self) -> None:
+        window = self.window()
+        if window.isMaximized():
+            window.showNormal()
+        else:
+            window.showMaximized()
+        self._sync_max_icon()
+
+    def _sync_max_icon(self) -> None:
+        if self.max_btn is None:
+            return
+        maximized = self.window().isMaximized()
+        self.max_btn.setIcon(icon("restore" if maximized else "maximize", MUTED, 14))
+        self.max_btn.setToolTip("还原" if maximized else "最大化")
+
+    def _close(self) -> None:
+        self.window().close()
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.LeftButton:
+            handle = self.window().windowHandle()
+            if handle is not None and handle.startSystemMove():
+                event.accept()
+                return
+            self._drag_offset = (event.globalPosition().toPoint()
+                                 - self.window().frameGeometry().topLeft())
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._drag_offset is not None and event.buttons() & Qt.LeftButton:
+            self.window().move(event.globalPosition().toPoint() - self._drag_offset)
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        self._drag_offset = None
+        super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event) -> None:
+        if event.button() == Qt.LeftButton and not self._dialog:
+            self._toggle_maximize()
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
 
 
 # ---------------------------------------------------------------- 缩略图

@@ -25,8 +25,8 @@ from . import media
 from .config import APP_DIR, ENCODERS, RESOLUTIONS, Config
 from .log import log
 from .notifications import notify
-from .theme import ACCENT, MUTED, TEXT, app_icon, apply_native_titlebar, icon
-from .widgets import Card, ElideLabel, ThumbnailLabel, button, divider, label
+from .theme import ACCENT, MUTED, TEXT, app_icon, icon
+from .widgets import Card, ElideLabel, ThumbnailLabel, TitleBar, button, divider, label
 
 
 def _mtime_text(timestamp: float) -> str:
@@ -135,12 +135,13 @@ class QuickSelectDialog(QDialog):
         self.group.setExclusive(True)
         self._selected: media.VideoFile | None = None
         self._thumb_worker: media.ThumbnailWorker | None = None
-        self._titlebar_applied = False
 
         profile = config.profile(profile_name)
+        self.setObjectName("quickDialog")
         self.setWindowTitle("请选择要转码的视频")
         self.setWindowIcon(app_icon())
         self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
+        self.setWindowFlag(Qt.FramelessWindowHint, True)
         self.setModal(True)
         self._build(profile)
         if load_thumbnails:
@@ -148,13 +149,20 @@ class QuickSelectDialog(QDialog):
 
         if self.rows:
             self.rows[0].radio.setChecked(True)
-        height = 300 + min(len(videos), 3) * 136
-        self.resize(700, max(460, min(height, 680)))
+        height = 340 + min(len(videos), 3) * 136
+        self.resize(700, max(500, min(height, 720)))
 
     def _build(self, profile: dict) -> None:
-        root = QVBoxLayout(self)
-        root.setContentsMargins(22, 20, 22, 18)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        outer.addWidget(TitleBar("VideoTransfer", dialog=True))
+
+        content = QWidget()
+        root = QVBoxLayout(content)
+        root.setContentsMargins(22, 18, 22, 18)
         root.setSpacing(14)
+        outer.addWidget(content, 1)
 
         header = QHBoxLayout()
         titles = QVBoxLayout()
@@ -279,12 +287,6 @@ class QuickSelectDialog(QDialog):
     def selected_video(self) -> media.VideoFile | None:
         return self._selected
 
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        if not self._titlebar_applied:
-            apply_native_titlebar(self)
-            self._titlebar_applied = True
-
     def delete_source(self) -> bool:
         return self.delete_box.isChecked()
 
@@ -302,16 +304,24 @@ class QuickProgressDialog(QDialog):
         super().__init__(parent)
         self._finished = False
         self.cancel_callback = None
-        self._titlebar_applied = False
 
+        self.setObjectName("quickDialog")
         self.setWindowTitle(f"转码 · {profile_name}")
         self.setWindowIcon(app_icon())
         self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
+        self.setWindowFlag(Qt.FramelessWindowHint, True)
         self.setModal(True)
-        self.setFixedSize(520, 224)
+        self.setFixedSize(520, 264)
 
-        root = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        outer.addWidget(TitleBar("VideoTransfer", dialog=True))
+
+        content = QWidget()
+        root = QVBoxLayout(content)
         root.setContentsMargins(16, 16, 16, 16)
+        outer.addWidget(content, 1)
 
         card = Card(padding=16, spacing=10)
         root.addWidget(card)
@@ -370,12 +380,6 @@ class QuickProgressDialog(QDialog):
         self.bar.setValue(int(percent))
         self.percent.setText(f"{percent:.0f}%")
         self.stats.setText(f"速度 {speed}   剩余 {eta}")
-
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        if not self._titlebar_applied:
-            apply_native_titlebar(self)
-            self._titlebar_applied = True
 
     def finish(self, ok: int, failed: int, deleted: int, message: str) -> None:
         if self._finished:

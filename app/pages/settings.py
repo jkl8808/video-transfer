@@ -238,7 +238,7 @@ class SettingsPage(QWidget):
     def _build_about_card(self) -> Card:
         card = Card()
         card.body().addWidget(label("关于", "cardTitle"))
-        card.body().addWidget(label("VideoTransfer v2.0", "section"))
+        card.body().addWidget(label("VideoTransfer v2.1", "section"))
         card.body().addWidget(label(
             "基于 PySide6 与 FFmpeg 的跨平台转码工作台，支持 Windows、Linux 与 macOS。",
             "muted", wrap=True))

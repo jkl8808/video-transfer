@@ -32,7 +32,6 @@ def pump(app: QApplication, seconds: float) -> None:
 
 
 def main() -> None:
-    import imageio_ffmpeg
 
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     base = Config(APP_DIR / "config.json")

@@ -1,0 +1,47 @@
+﻿VideoTransfer v2.1 · Windows 64 位
+====================================
+
+项目主页：https://github.com/jkl8808/video-transfer
+下载页面：https://github.com/jkl8808/video-transfer/releases
+
+【怎么用】
+1. 把整个文件夹放到一个可写的目录（不要放在 C:\Program Files）。
+2. 双击 VideoTransfer.exe 打开主界面，在「设置」里选监控/输出目录。
+3. 首次启动会在 exe 旁边生成 config.json / video-transfer.log。
+
+【桌面快捷方式（一键转码，推荐）】
+打开「设置」→「创建桌面快捷方式」，会为每个预设流程生成一个桌面图标。
+- 监控目录只有 1 个视频：双击快捷方式直接转码，只弹一个紧凑进度窗，
+  完成后系统通知，不会打开主界面。
+- 有多个视频：弹出一个小选择框（缩略图 + 单选 + 删除勾选 + 开始按钮），
+  选完即转码。
+- 没有视频：提示监控目录为空。
+「设置 → 快捷方式启动时，成功转码后删除源文件」控制是否自动清理；
+只会删除本次成功处理的文件，失败或取消的会保留。
+旧的 .lnk 快捷方式指向旧版脚本，需要重新生成。
+
+【外观】
+默认浅色，无边框自绘标题栏（可拖动、最小化/最大化/关闭）。
+在「设置 → 外观」可以切到深色，重启程序后生效。
+
+【FFmpeg】
+程序本身不含 FFmpeg。电脑上需要安装 FFmpeg：
+- 已安装并加入 PATH：直接可用；
+- 没有加入 PATH：打开主程序「设置」→「FFmpeg 工具」，选择 ffmpeg.exe。
+下载：https://www.gyan.dev/ffmpeg/builds/ 或 winget install Gyan.FFmpeg
+
+【配置】
+config.json 里保存监控目录、输出目录和所有转码流程。
+旧版 VideoTransfer 的 config.json 可以直接覆盖，启动时会自动迁移。
+
+【注意】
+- 需要 Windows 10/11 64 位。
+- 单文件 exe 首次启动需要解压，可能慢几秒。
+- 未签名的 exe 可能被 SmartScreen/杀毒软件拦截：
+  点「更多信息」→「仍要运行」，或把文件夹加入白名单。
+
+【出问题怎么办】
+1. 查看 video-transfer.log 和 startup-error.log；
+2. 命令行运行：VideoTransfer.exe --smoke-test
+   退出码 0 表示程序能正常启动；
+3. 到 GitHub 提 Issue。
