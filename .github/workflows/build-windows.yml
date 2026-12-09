@@ -6,6 +6,9 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -48,3 +51,19 @@ jobs:
           name: VideoTransfer-win64
           path: VideoTransfer-win64.zip
           if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: VideoTransfer ${{ github.ref_name }}
+          body: |
+            Windows 64 位免安装版（PySide6 6.8.3 + FFmpeg）。
+
+            - 无边框自绘标题栏：可拖动、最小化/最大化/关闭，去掉原生标题栏
+            - 默认浅色主题，设置里可切深色（重启生效）
+            - 快捷模式：单个视频自动转码，多个视频弹小选择框
+            - 只删除本次成功处理的文件，失败/取消的保留
+
+            需要 Windows 10/11 64 位；FFmpeg 需自行安装或在设置里指定路径。
+          files: VideoTransfer-win64.zip
