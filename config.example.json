@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "ffmpeg_path": "ffmpeg",
+  "ffprobe_path": "ffprobe",
+  "input_dir": "~/Videos",
+  "output_dir": "~/Videos/output",
+  "notifications": true,
+  "quick_delete_source": true,
+  "theme": "light",
+  "audio_track_labels": {
+    "1": "全局声音",
+    "2": "游戏声音",
+    "3": "通用声音",
+    "4": "语音声音",
+    "5": "麦克风",
+    "6": "直播声音"
+  },
+  "profiles": {
+    "仅TS": {
+      "desc": "纯提取第四条音轨",
+      "video": false,
+      "map_video": null,
+      "audio_tracks": [
+        4
+      ],
+      "merge_audio": false,
+      "ext": "m4a",
+      "encoder": "qsv_h264",
+      "resolution": "source",
+      "quality": 23,
+      "preset": "veryfast",
+      "extra_args": [],
+      "ffmpeg_args": []
+    },
+    "1080p低画质": {
+      "desc": "H265正常视频/Track1",
+      "video": true,
+      "map_video": "0:v:0",
+      "audio_tracks": [
+        1
+      ],
+      "merge_audio": false,
+      "ext": "mp4",
+      "encoder": "qsv_hevc",
+      "resolution": "1080p",
+      "quality": 32,
+      "preset": "veryfast",
+      "extra_args": [],
+      "ffmpeg_args": []
+    },
+    "2k高画质": {
+      "desc": "自定义流程 2k高画质",
+      "video": true,
+      "map_video": "0:v:0",
+      "audio_tracks": [
+        1
+      ],
+      "merge_audio": false,
+      "ext": "mp4",
+      "encoder": "qsv_hevc",
+      "resolution": "source",
+      "quality": 23,
+      "preset": "medium",
+      "extra_args": [],
+      "ffmpeg_args": []
+    },
+    "1080p正常画质": {
+      "desc": "自定义流程 全局视频（1080p低画质）",
+      "video": true,
+      "map_video": "0:v:0",
+      "audio_tracks": [
+        1
+      ],
+      "merge_audio": false,
+      "ext": "mp4",
+      "encoder": "qsv_hevc",
+      "resolution": "1080p",
+      "quality": 27,
+      "preset": "veryfast",
+      "extra_args": [],
+      "ffmpeg_args": []
+    },
+    "1080p正常画质|仅游戏声音": {
+      "desc": "自定义流程 1080p正常画质|仅游戏声音",
+      "video": true,
+      "map_video": "0:v:0",
+      "audio_tracks": [
+        2,
+        4,
+        5
+      ],
+      "merge_audio": true,
+      "ext": "mp4",
+      "encoder": "qsv_hevc",
+      "resolution": "1080p",
+      "quality": 23,
+      "preset": "veryfast",
+      "extra_args": [],
+      "ffmpeg_args": []
+    },
+    "CPU 软压 1080p": {
+      "desc": "没有 Intel / NVIDIA 硬件加速时的通用方案",
+      "video": true,
+      "map_video": "0:v:0",
+      "audio_tracks": [
+        1
+      ],
+      "merge_audio": false,
+      "ext": "mp4",
+      "encoder": "libx264",
+      "resolution": "1080p",
+      "quality": 23,
+      "preset": "veryfast",
+      "extra_args": [],
+      "ffmpeg_args": []
+    }
+  }
+}

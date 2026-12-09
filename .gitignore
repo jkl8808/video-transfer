@@ -1,0 +1,14 @@
+.venv/
+.cache/
+__pycache__/
+.ruff_cache/
+*.pyc
+*.log
+startup-error.log
+config.json
+config.json.tmp
+dist/
+build/
+*.spec
+*.zip
+.DS_Store
